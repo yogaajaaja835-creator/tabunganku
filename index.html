@@ -1,0 +1,554 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Tabunganku</title>
+
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: Arial, sans-serif;
+    }
+
+    body {
+      background: #0f1115;
+      color: white;
+      min-height: 100vh;
+      padding: 20px;
+    }
+
+    .container {
+      max-width: 500px;
+      margin: auto;
+    }
+
+    header {
+      margin-bottom: 25px;
+    }
+
+    header h1 {
+      font-size: 28px;
+    }
+
+    header p {
+      color: #999;
+      margin-top: 5px;
+    }
+
+    .card {
+      background: #181b22;
+      border-radius: 18px;
+      padding: 20px;
+      margin-bottom: 15px;
+      border: 1px solid #252934;
+    }
+
+    .saldo-label {
+      color: #999;
+      font-size: 14px;
+    }
+
+    .saldo {
+      font-size: 34px;
+      font-weight: bold;
+      margin: 8px 0 20px;
+    }
+
+    .target-row {
+      display: flex;
+      justify-content: space-between;
+      color: #aaa;
+      font-size: 14px;
+      margin-bottom: 8px;
+    }
+
+    .progress-bg {
+      width: 100%;
+      height: 12px;
+      background: #292d36;
+      border-radius: 20px;
+      overflow: hidden;
+    }
+
+    .progress {
+      width: 0%;
+      height: 100%;
+      background: #4ade80;
+      border-radius: 20px;
+      transition: width 0.4s;
+    }
+
+    .buttons {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    button {
+      border: none;
+      padding: 14px;
+      border-radius: 12px;
+      font-size: 16px;
+      font-weight: bold;
+      cursor: pointer;
+    }
+
+    .btn-tambah {
+      background: #4ade80;
+      color: #07130b;
+    }
+
+    .btn-kurang {
+      background: #292d36;
+      color: white;
+    }
+
+    .section-title {
+      font-size: 18px;
+      margin-bottom: 15px;
+    }
+
+    .input-group {
+      margin-bottom: 12px;
+    }
+
+    label {
+      display: block;
+      color: #aaa;
+      font-size: 13px;
+      margin-bottom: 6px;
+    }
+
+    input {
+      width: 100%;
+      padding: 13px;
+      border-radius: 10px;
+      border: 1px solid #30343e;
+      background: #101218;
+      color: white;
+      font-size: 15px;
+      outline: none;
+    }
+
+    input:focus {
+      border-color: #4ade80;
+    }
+
+    .save-target {
+      width: 100%;
+      background: #4ade80;
+      margin-top: 5px;
+    }
+
+    .history {
+      max-height: 300px;
+      overflow-y: auto;
+    }
+
+    .transaction {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 12px 0;
+      border-bottom: 1px solid #292d36;
+    }
+
+    .transaction:last-child {
+      border-bottom: none;
+    }
+
+    .transaction-name {
+      font-weight: bold;
+    }
+
+    .transaction-date {
+      color: #777;
+      font-size: 12px;
+      margin-top: 3px;
+    }
+
+    .plus {
+      color: #4ade80;
+      font-weight: bold;
+    }
+
+    .minus {
+      color: #ff6b6b;
+      font-weight: bold;
+    }
+
+    .empty {
+      color: #777;
+      text-align: center;
+      padding: 20px 0;
+    }
+
+    .reset {
+      width: 100%;
+      background: #292d36;
+      color: #aaa;
+      margin-top: 5px;
+      font-size: 13px;
+    }
+
+    @media (max-width: 400px) {
+      body {
+        padding: 14px;
+      }
+
+      .saldo {
+        font-size: 29px;
+      }
+    }
+  </style>
+</head>
+
+<body>
+
+  <div class="container">
+
+    <header>
+      <h1>💰 Tabunganku</h1>
+      <p>Pelan-pelan yang penting konsisten.</p>
+    </header>
+
+    <!-- SALDO -->
+    <div class="card">
+      <div class="saldo-label">Tabungan saat ini</div>
+      <div class="saldo" id="saldo">Rp0</div>
+
+      <div class="target-row">
+        <span>Target</span>
+        <span id="targetText">Rp0</span>
+      </div>
+
+      <div class="progress-bg">
+        <div class="progress" id="progress"></div>
+      </div>
+
+      <p style="color:#777; font-size:12px; margin-top:8px;">
+        <span id="persen">0</span>% dari target
+      </p>
+    </div>
+
+    <!-- BUTTON -->
+    <div class="buttons">
+      <button class="btn-tambah" onclick="tambahUang()">
+        + Tambah
+      </button>
+
+      <button class="btn-kurang" onclick="kurangUang()">
+        − Ambil
+      </button>
+    </div>
+
+    <!-- TARGET -->
+    <div class="card" style="margin-top:15px;">
+      <div class="section-title">🎯 Target Tabungan</div>
+
+      <div class="input-group">
+        <label>Target uang</label>
+        <input
+          type="number"
+          id="targetInput"
+          placeholder="Contoh: 1000000"
+        >
+      </div>
+
+      <button class="save-target" onclick="simpanTarget()">
+        Simpan Target
+      </button>
+    </div>
+
+    <!-- RIWAYAT -->
+    <div class="card">
+      <div class="section-title">📜 Riwayat</div>
+
+      <div class="history" id="history">
+        <div class="empty">
+          Belum ada transaksi.
+        </div>
+      </div>
+    </div>
+
+    <button class="reset" onclick="resetData()">
+      Reset Semua Data
+    </button>
+
+  </div>
+
+
+<script>
+
+  // ==========================
+  // DATA
+  // ==========================
+
+  let saldo = Number(localStorage.getItem("saldo")) || 0;
+
+  let target = Number(localStorage.getItem("target")) || 0;
+
+  let history =
+    JSON.parse(localStorage.getItem("history")) || [];
+
+
+  // ==========================
+  // FORMAT RUPIAH
+  // ==========================
+
+  function rupiah(angka) {
+    return new Intl.NumberFormat("id-ID", {
+      style: "currency",
+      currency: "IDR",
+      maximumFractionDigits: 0
+    }).format(angka);
+  }
+
+
+  // ==========================
+  // SIMPAN DATA
+  // ==========================
+
+  function saveData() {
+
+    localStorage.setItem("saldo", saldo);
+
+    localStorage.setItem("target", target);
+
+    localStorage.setItem(
+      "history",
+      JSON.stringify(history)
+    );
+
+  }
+
+
+  // ==========================
+  // UPDATE TAMPILAN
+  // ==========================
+
+  function updateUI() {
+
+    document.getElementById("saldo").textContent =
+      rupiah(saldo);
+
+    document.getElementById("targetText").textContent =
+      rupiah(target);
+
+    let persen = 0;
+
+    if (target > 0) {
+      persen = (saldo / target) * 100;
+
+      if (persen > 100) {
+        persen = 100;
+      }
+    }
+
+    document.getElementById("progress").style.width =
+      persen + "%";
+
+    document.getElementById("persen").textContent =
+      Math.floor(persen);
+
+    renderHistory();
+
+  }
+
+
+  // ==========================
+  // TAMBAH UANG
+  // ==========================
+
+  function tambahUang() {
+
+    let jumlah = prompt(
+      "Masukkan jumlah uang yang ditabung:"
+    );
+
+    jumlah = Number(jumlah);
+
+    if (!jumlah || jumlah <= 0) {
+      alert("Jumlah tidak valid.");
+      return;
+    }
+
+    saldo += jumlah;
+
+    history.unshift({
+      type: "plus",
+      amount: jumlah,
+      date: new Date().toLocaleString("id-ID")
+    });
+
+    saveData();
+
+    updateUI();
+
+  }
+
+
+  // ==========================
+  // AMBIL UANG
+  // ==========================
+
+  function kurangUang() {
+
+    let jumlah = prompt(
+      "Masukkan jumlah uang yang diambil:"
+    );
+
+    jumlah = Number(jumlah);
+
+    if (!jumlah || jumlah <= 0) {
+      alert("Jumlah tidak valid.");
+      return;
+    }
+
+    if (jumlah > saldo) {
+      alert("Saldo tidak cukup.");
+      return;
+    }
+
+    saldo -= jumlah;
+
+    history.unshift({
+      type: "minus",
+      amount: jumlah,
+      date: new Date().toLocaleString("id-ID")
+    });
+
+    saveData();
+
+    updateUI();
+
+  }
+
+
+  // ==========================
+  // TARGET
+  // ==========================
+
+  function simpanTarget() {
+
+    let input =
+      document.getElementById("targetInput");
+
+    let nilai = Number(input.value);
+
+    if (!nilai || nilai <= 0) {
+      alert("Target tidak valid.");
+      return;
+    }
+
+    target = nilai;
+
+    saveData();
+
+    updateUI();
+
+    input.value = "";
+
+    alert("Target berhasil disimpan!");
+
+  }
+
+
+  // ==========================
+  // RIWAYAT
+  // ==========================
+
+  function renderHistory() {
+
+    let container =
+      document.getElementById("history");
+
+    if (history.length === 0) {
+
+      container.innerHTML =
+        '<div class="empty">Belum ada transaksi.</div>';
+
+      return;
+
+    }
+
+    container.innerHTML = "";
+
+    history.forEach(item => {
+
+      let div =
+        document.createElement("div");
+
+      div.className = "transaction";
+
+      let tanda =
+        item.type === "plus" ? "+" : "-";
+
+      let kelas =
+        item.type === "plus" ? "plus" : "minus";
+
+      let teks =
+        item.type === "plus"
+          ? "Menabung"
+          : "Mengambil";
+
+      div.innerHTML = `
+        <div>
+          <div class="transaction-name">
+            ${teks}
+          </div>
+
+          <div class="transaction-date">
+            ${item.date}
+          </div>
+        </div>
+
+        <div class="${kelas}">
+          ${tanda}${rupiah(item.amount)}
+        </div>
+      `;
+
+      container.appendChild(div);
+
+    });
+
+  }
+
+
+  // ==========================
+  // RESET
+  // ==========================
+
+  function resetData() {
+
+    let yakin =
+      confirm(
+        "Yakin mau menghapus semua data tabungan?"
+      );
+
+    if (!yakin) return;
+
+    saldo = 0;
+    target = 0;
+    history = [];
+
+    saveData();
+
+    updateUI();
+
+  }
+
+
+  // ==========================
+  // START
+  // ==========================
+
+  updateUI();
+
+</script>
+
+</body>
+</html>
